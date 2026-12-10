@@ -1,0 +1,30 @@
+# Column mapping and rules for the BOM converter.
+# Change this file when the input or TECHS-S import format changes.
+# The code itself should not need editing.
+
+input:
+  sheet: 0          # first sheet (or a sheet name like "BOM")
+  header_row: 0     # row with the column titles (0 = first row)
+
+# Excel column name -> output column name.
+# Output names are placeholders until we see the real TECHS-S import format.
+columns:
+  親品番: PARENT_CODE
+  品番: ITEM_CODE
+  品名: ITEM_NAME
+  数量: QTY
+  単位: UNIT
+  材質: MATERIAL
+
+# Output columns, in this order.
+output_order: [PARENT_CODE, ITEM_CODE, ITEM_NAME, QTY, UNIT, MATERIAL]
+
+rules:
+  required: [ITEM_CODE, ITEM_NAME, QTY]   # must not be empty
+  positive_number: [QTY]                  # must be a number above 0
+  no_duplicates: [PARENT_CODE, ITEM_CODE] # same pair must not appear twice
+  default_unit: 個                         # used when UNIT is empty
+
+output:
+  format: csv          # csv or xlsx
+  encoding: cp932      # Shift_JIS for Japanese Windows software; use utf-8-sig otherwise

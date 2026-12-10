@@ -1,0 +1,46 @@
+# Mapping for the realistic daily BOM files (dies, jigs, machined parts).
+# Output names are placeholders until we see the real TECHS-S import format.
+
+input:
+  sheet: 0
+  header_row: 0
+
+columns:
+  レベル: LEVEL
+  親品番: PARENT_CODE
+  品番: ITEM_CODE
+  品名: ITEM_NAME
+  図番: DRAWING_NO
+  改訂: REVISION
+  数量: QTY
+  単位: UNIT
+  材質: MATERIAL
+  寸法: SIZE
+  手配区分: SOURCE_TYPE
+  工程: PROCESS
+  仕入先: SUPPLIER
+  備考: NOTE
+
+output_order: [LEVEL, PARENT_CODE, ITEM_CODE, ITEM_NAME, DRAWING_NO, REVISION,
+               QTY, UNIT, MATERIAL, SIZE, SOURCE_TYPE, PROCESS, SUPPLIER, NOTE]
+
+rules:
+  required: [LEVEL, ITEM_CODE, ITEM_NAME, QTY, SOURCE_TYPE]
+  positive_number: [QTY]
+  no_duplicates: [PARENT_CODE, ITEM_CODE]
+  default_unit: 個
+  # Only these values are allowed in a column.
+  allowed_values:
+    SOURCE_TYPE: [製作, 購入]
+  # A column is required when another column has a certain value.
+  required_when:
+    MATERIAL:                                       # made parts need a material,
+      {column: SOURCE_TYPE, equals: 製作,            # but assemblies (組立) do not
+       except: {column: PROCESS, equals: 組立}}
+    SUPPLIER: {column: SOURCE_TYPE, equals: 購入}   # bought parts need a supplier
+  # Every PARENT_CODE must exist as an ITEM_CODE in the same file.
+  parent_must_exist: {child: PARENT_CODE, parent: ITEM_CODE}
+
+output:
+  format: csv
+  encoding: cp932
